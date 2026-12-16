@@ -28,6 +28,51 @@
   justify-content: center;
 }
 
+.home-france-num {
+  display: grid;
+  grid-template-columns: clamp(4rem, 11vw, 5.25rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(.75rem, 2vw, 1rem);
+  margin-top: 1.5rem;
+  padding: .875rem;
+  color: var(--color-secondary);
+  background: #f2f7f5;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+}
+
+.home-france-num img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.home-france-num p {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.home-france-num p + p {
+  margin-top: .25rem;
+  color: var(--color-text-light);
+  font-size: .9rem;
+}
+
+.home-france-num-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem 1rem;
+  margin-top: .5rem;
+  font-size: .9rem;
+}
+
+.home-france-num-links a {
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
 .home #formations, .home #training-lab { scroll-margin-top: 7rem; }
 .home-orientation h2 { margin-bottom: 1.5rem; }
 .home-orientation .card p { margin-bottom: 1rem; }
