@@ -142,6 +142,17 @@ export default function Home() {
                   <a href="#formations" className="btn btn-primary">Voir les formations</a>
                   <Link to="/diagnostic-ia" className="btn btn-outline">Découvrir le Diagnostic IA</Link>
                 </div>
+                <aside className="home-france-num" aria-labelledby="home-france-num-title">
+                  <img src="/assets/activateur-france-num.jpg" alt="" width="400" height="364" />
+                  <div>
+                    <p id="home-france-num-title"><strong>FormaPrompt est référencé comme Activateur France Num</strong></p>
+                    <p>France Num aide les TPE et PME à développer leurs usages du numérique.</p>
+                    <div className="home-france-num-links">
+                      <a href="https://www.francenum.gouv.fr/activateurs/formaprompt">Voir notre fiche France Num</a>
+                      <a href="https://www.francenum.gouv.fr/experts-du-numerique/pourquoi-faire-appel-un-expert-du-numerique-reference-par-france-num">Le rôle d’un Activateur</a>
+                    </div>
+                  </div>
+                </aside>
               </div>
               <TrainerPortrait />
             </div>

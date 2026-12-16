@@ -22,6 +22,9 @@ it('oriente vers les formations et le diagnostic, sans ouvrir le Lab au public',
   expect(within(hero).getAllByRole('link')).toHaveLength(2);
   expect(within(hero).getByText('Voir les formations')).toHaveAttribute('href', '#formations');
   expect(within(hero).getByText('Découvrir le Diagnostic IA')).toHaveAttribute('href', '/diagnostic-ia');
+  const franceNum = screen.getByRole('complementary', { name: /référencé comme Activateur France Num/ });
+  expect(within(franceNum).getByRole('link', { name: 'Voir notre fiche France Num' }))
+    .toHaveAttribute('href', 'https://www.francenum.gouv.fr/activateurs/formaprompt');
   const sections = [...container.querySelectorAll('section')];
   expect(sections.indexOf(container.querySelector('#formations'))).toBeLessThan(sections.indexOf(container.querySelector('.home-studio')));
   expect(screen.getByText(/espace de pratique réservé aux apprenants/)).toBeInTheDocument();
