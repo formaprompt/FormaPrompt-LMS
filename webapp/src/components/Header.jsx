@@ -1,11 +1,53 @@
-import { Link } from 'react-router-dom';
-// import removed: logo will be referenced via public path
-import { Menu, ShieldCheck, X, User } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import {
+  BookOpen, Building2, CalendarDays, ChevronDown, CircleHelp, ContactRound,
+  History, Library, Menu, MessageSquareText, MonitorPlay, Newspaper, Palette,
+  PanelsTopLeft, Scale, ShieldCheck, Sparkles, User, WandSparkles, Workflow, X,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/useAuth';
 import './Header.css';
 
-function NavigationGroup({ id, label, children }) {
+const groups = [
+  {
+    id: 'navigation-formations',
+    label: 'Formations',
+    links: [
+      { to: '/formation-ia-generative', label: 'IA Générative', icon: Sparkles },
+      { to: '/formation-ia-generative-elearning', label: 'IA générative — e-learning', icon: MonitorPlay },
+      { to: '/formation-ia-act-conformite', label: 'IA & AI Act', icon: Scale },
+      { to: '/formation-prompt-engineering', label: 'Prompt Engineering', icon: MessageSquareText },
+      { to: '/formation-agents-ia-workflows', label: 'Agents IA & Workflows', icon: Workflow },
+      { to: '/formation-ia-creativite', label: 'IA et créativité', icon: Palette },
+      { to: '/formation-bureautique', label: 'Bureautique', icon: PanelsTopLeft },
+      { to: '/formation-organismes', label: 'Pour les OF', icon: Building2 },
+    ],
+  },
+  {
+    id: 'navigation-ressources',
+    label: 'Ressources',
+    links: [
+      { to: '/blog', label: 'Blog', icon: Newspaper },
+      { to: '/studio', label: 'Studio — outil gratuit', icon: WandSparkles },
+      { to: '/guides', label: 'Guides pratiques', icon: Library },
+      { to: '/guides/claude-guide-pratique', label: 'Guide Claude', icon: BookOpen },
+      { to: '/guides/copilot-guide-pratique', label: 'Guide Microsoft Copilot', icon: BookOpen },
+      { to: '/guides/gemini-guide-pratique', label: 'Guide Gemini', icon: BookOpen },
+      { to: '/guide-gpt-6-codex', label: 'Guide GPT‑6, 6.1 et 6.2', icon: BookOpen },
+      { to: '/guide-gpt-5-6-codex', label: 'Guide GPT‑5.6 (repère 2026)', icon: History },
+    ],
+  },
+  {
+    id: 'navigation-informations',
+    label: 'Informations',
+    links: [
+      { to: '/disponibilites', label: 'Disponibilités', icon: CalendarDays },
+      { to: '/a-propos', label: 'À propos', icon: ContactRound },
+    ],
+  },
+];
+
+function NavigationGroup({ id, label, links }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   return (
@@ -20,12 +62,34 @@ function NavigationGroup({ id, label, children }) {
     }}>
       <button ref={trigger} type="button" className="dropdown-title" aria-expanded={open}
         aria-controls={id} onClick={() => setOpen(!open)}>
-        {label} <span aria-hidden="true">{open ? '−' : '+'}</span>
+        {label} <ChevronDown size={16} aria-hidden="true" />
       </button>
-      <div id={id} className="dropdown-content" hidden={!open} onClick={(event) => {
-        if (event.target.closest('a')) setOpen(false);
-      }}>{children}</div>
+      <div id={id} className="dropdown-content" hidden={!open}>
+        {links.map(({ to, label: title, icon: Icon }) => (
+          <NavLink key={to} to={to} end onClick={() => setOpen(false)}>
+            <Icon size={18} aria-hidden="true" />{title}
+          </NavLink>
+        ))}
+      </div>
     </div>
+  );
+}
+
+function AccountLinks({ role }) {
+  return (
+    <>
+      <NavLink className="header-help" to="/aide/bien-demarrer">
+        <CircleHelp size={18} aria-hidden="true" />Aide
+      </NavLink>
+      {(role === 'admin' || role === 'employee') && (
+        <NavLink className="header-admin" to="/admin">
+          <ShieldCheck size={18} aria-hidden="true" />Admin
+        </NavLink>
+      )}
+      <NavLink className="header-access" to="/dashboard">
+        <User size={18} aria-hidden="true" />Espace apprenant
+      </NavLink>
+    </>
   );
 }
 
@@ -44,7 +108,7 @@ export default function Header() {
         menuButton.current?.focus();
       }
     };
-    const desktop = window.matchMedia('(min-width: 1201px)');
+    const desktop = window.matchMedia('(min-width: 76rem)');
     const closeOnDesktop = () => { if (desktop.matches) setIsMenuOpen(false); };
 
     document.body.style.overflow = 'hidden';
@@ -59,97 +123,50 @@ export default function Header() {
   }, [isMenuOpen]);
 
   return (
-    <header className="header">
-      <div className="container header-container">
+    <header className="header" onClick={(event) => {
+      if (event.target.closest('a')) setIsMenuOpen(false);
+    }}>
+      <div className="header-container">
         <Link to="/" className="logo" aria-label="FormaPrompt — Accueil">
-          <img
-            src="/assets/logo-new.png"
-            alt=""
-            width="96"
-            height="64"
-            decoding="async"
-            fetchPriority="low"
-          />
-          <span className="logo-wordmark">FormaPrompt</span>
+          <span className="logo-mark">
+            <img src="/assets/logo-new.png" alt="" width="1536" height="1024" decoding="async" />
+          </span>
+          <span className="logo-wordmark">Forma<span>Prompt</span></span>
         </Link>
 
-        {user && <div className="mobile-header-actions">
-          {user && (role === 'admin' || role === 'employee') && (
-            <Link to="/admin" className="mobile-account-shortcut" onClick={() => setIsMenuOpen(false)}>
-              <ShieldCheck size={18} aria-hidden="true" />
-              <span>Admin</span>
-            </Link>
-          )}
-          {user && (
-            <Link to="/dashboard" className="mobile-account-shortcut mobile-account-shortcut--primary" onClick={() => setIsMenuOpen(false)}>
-              <User size={18} aria-hidden="true" />
-              <span>Espace apprenant</span>
-            </Link>
-          )}
-          {user && <Link to="/aide/bien-demarrer" className="mobile-account-shortcut" onClick={() => setIsMenuOpen(false)}>Aide</Link>}
-        </div>}
+        {user && (
+          <div className="mobile-header-actions">
+            <AccountLinks role={role} />
+          </div>
+        )}
         <button
-            ref={menuButton}
-            type="button"
-            className="mobile-menu-btn"
-            aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-            aria-expanded={isMenuOpen}
-            aria-controls="primary-navigation"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          ref={menuButton}
+          type="button"
+          className="mobile-menu-btn"
+          aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-expanded={isMenuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+        >
+          {isMenuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {isMenuOpen ? 'Fermer' : 'Menu'}
         </button>
 
-        {/* Navigation */}
         <nav aria-label="Navigation principale" id="primary-navigation" className={`nav ${isMenuOpen ? 'nav-open' : ''}`} onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== menuButton.current) setIsMenuOpen(false);
         }}>
-          <Link to="/" onClick={() => setIsMenuOpen(false)}>Accueil</Link>
-          <Link to="/diagnostic-ia" onClick={() => setIsMenuOpen(false)}>Diagnostic IA</Link>
-          
-          <NavigationGroup id="navigation-formations" label="Formations">
-              <Link to="/formation-ia-generative" onClick={() => setIsMenuOpen(false)}>IA Générative</Link>
-              <Link to="/formation-ia-generative-elearning" onClick={() => setIsMenuOpen(false)}>IA générative — e-learning</Link>
-              <Link to="/formation-ia-act-conformite" onClick={() => setIsMenuOpen(false)}>IA &amp; AI Act</Link>
-              <Link to="/formation-prompt-engineering" onClick={() => setIsMenuOpen(false)}>Prompt Engineering</Link>
-              <Link to="/formation-agents-ia-workflows" onClick={() => setIsMenuOpen(false)}>Agents IA &amp; Workflows</Link>
-              <Link to="/formation-ia-creativite" onClick={() => setIsMenuOpen(false)}>IA et créativité</Link>
-              <Link to="/formation-bureautique" onClick={() => setIsMenuOpen(false)}>Bureautique</Link>
-              <Link to="/formation-organismes" onClick={() => setIsMenuOpen(false)}>Pour les OF</Link>
-          </NavigationGroup>
-          
-          <NavigationGroup id="navigation-ressources" label="Ressources">
-                <Link to="/blog" onClick={() => setIsMenuOpen(false)}>Blog</Link>
-              <Link to="/studio" onClick={() => setIsMenuOpen(false)}>Studio — outil gratuit</Link>
-              <Link to="/guides" onClick={() => setIsMenuOpen(false)}>Guides pratiques</Link>
-                <Link to="/guides/claude-guide-pratique" onClick={() => setIsMenuOpen(false)}>Guide Claude</Link>
-                <Link to="/guides/copilot-guide-pratique" onClick={() => setIsMenuOpen(false)}>Guide Microsoft Copilot</Link>
-                <Link to="/guides/gemini-guide-pratique" onClick={() => setIsMenuOpen(false)}>Guide Gemini</Link>
-              <Link to="/guide-gpt-6-codex" onClick={() => setIsMenuOpen(false)}>Guide GPT‑6, 6.1 et 6.2</Link>
-              <Link to="/guide-gpt-5-6-codex" onClick={() => setIsMenuOpen(false)}>Guide GPT‑5.6 (repère 2026)</Link>
-          </NavigationGroup>
-          <NavigationGroup id="navigation-informations" label="Informations">
-            <Link to="/disponibilites" onClick={() => setIsMenuOpen(false)}>Disponibilités</Link>
-            <Link to="/a-propos" onClick={() => setIsMenuOpen(false)}>À propos</Link>
-          </NavigationGroup>
-          <Link to="/contact" onClick={() => setIsMenuOpen(false)}>Contact</Link>
-          
+          <NavLink to="/">Accueil</NavLink>
+          <NavLink to="/diagnostic-ia">Diagnostic IA</NavLink>
+          {groups.map(group => <NavigationGroup key={group.id} {...group} />)}
+          <NavLink to="/contact">Contact</NavLink>
           {user ? (
             <div className="nav-account-actions">
-              <Link to="/aide/bien-demarrer" onClick={() => setIsMenuOpen(false)}>Aide</Link>
-              {(role === 'admin' || role === 'employee') && (
-                <Link to="/admin" className="btn" onClick={() => setIsMenuOpen(false)} style={{ background: '#2a2a2a', border: '1px solid #444', color: '#fff' }}>
-                  Admin
-                </Link>
-              )}
-              <Link to="/dashboard" className="btn btn-primary" onClick={() => setIsMenuOpen(false)} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <User size={18} /> Espace apprenant
-              </Link>
+              <AccountLinks role={role} />
             </div>
           ) : (
-            <Link to="/login" className="nav-login" onClick={() => setIsMenuOpen(false)}>
-              Se connecter
-            </Link>
+            <NavLink to="/login" className="nav-login header-access">
+              <User size={18} aria-hidden="true" />Se connecter
+            </NavLink>
           )}
         </nav>
       </div>

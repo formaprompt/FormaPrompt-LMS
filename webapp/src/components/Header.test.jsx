@@ -20,6 +20,18 @@ function showMobileControls() {
 }
 
 describe('Navigation publique', () => {
+  it('repère la page active après un changement de rubrique', async () => {
+    const user = userEvent.setup();
+    mount();
+    const home = screen.getByRole('link', { name: 'Accueil' });
+    expect(home).toHaveAttribute('aria-current', 'page');
+    await user.click(screen.getByRole('button', { name: 'Ressources' }));
+    await user.click(screen.getByRole('link', { name: 'Guide Gemini' }));
+    expect(home).not.toHaveAttribute('aria-current');
+    await user.click(screen.getByRole('button', { name: 'Ressources' }));
+    expect(screen.getByRole('link', { name: 'Guide Gemini' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Guides pratiques' })).not.toHaveAttribute('aria-current');
+  });
   it('expose le parcours e-learning au clavier et ferme le menu mobile après sélection', async () => {
     const user = userEvent.setup(); mount(); showMobileControls();
     await user.click(screen.getByRole('button', { name: 'Ouvrir le menu' }));
