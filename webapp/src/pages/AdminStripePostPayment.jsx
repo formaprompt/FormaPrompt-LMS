@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import PaidBeneficiary from '../components/PaidBeneficiary';
 import AdminEmailNotifications from '../components/AdminEmailNotifications';
 import { supabase } from '../lib/supabaseClient';
 import {
@@ -188,6 +189,12 @@ export default function AdminStripePostPayment() {
             <header><strong>{STRIPE_TRANSACTION_STATUS_LABELS[row.status] || row.status}</strong><span>{formatStripeMoney(row.amount_total, row.currency)}</span></header>
             <p>{row.course_id || 'Frais de déplacement'} · {formatDate(row.created_at)}</p>
             <dl><div><dt>PaymentIntent</dt><dd>{row.stripe_payment_intent_id || '—'}</dd></div><div><dt>Session</dt><dd>{row.stripe_checkout_session_id || '—'}</dd></div><div><dt>Remboursé</dt><dd>{formatStripeMoney(row.amount_refunded, row.currency)}</dd></div></dl>
+            {row.course_id === 'formation-ia-generative-elearning'
+              && row.activation_policy === 'deferred_beneficiary_assignment'
+              && row.status === 'paid' && row.payment_type === 'course' && row.purchase_id
+              && row.amount_refunded === 0 && (
+                <PaidBeneficiary transactionId={row.id} />
+              )}
           </article>)}
 
           {activeTab === 'refunds' && visibleRows.map((row) => <article key={row.id}>

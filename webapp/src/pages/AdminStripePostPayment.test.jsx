@@ -69,3 +69,69 @@ describe('AdminStripePostPayment', () => {
     }));
   });
 });
+
+describe('Attribution du paiement e-learning', () => {
+  const ordinary = tables.stripe_payment_transactions;
+  const transaction = {
+    ...ordinary[0], payment_type: 'course', purchase_id: 'order-fixture',
+    course_id: 'formation-ia-generative-elearning', activation_policy: 'deferred_beneficiary_assignment',
+  };
+  const display = async (overrides = {}) => {
+    tables.stripe_payment_transactions = [{ ...transaction, ...overrides }];
+    render(<MemoryRouter><AdminStripePostPayment /></MemoryRouter>);
+    await screen.findByText('pi_test_1');
+  };
+  afterEach(() => {
+    cleanup();
+    tables.stripe_payment_transactions = ordinary;
+    rpc.mockReset();
+    invoke.mockReset();
+  });
+
+  it.each([{ course_id: 'formation-ia' }, { activation_policy: 'immediate_after_payment' },
+    { purchase_id: null }, { status: 'failed' }, { amount_refunded: 100 }])('écarte %o', async (changes) => {
+    await display(changes);
+    expect(screen.queryByText('Vérifier le bénéficiaire')).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it.each(['missing', 'unconfirmed', 'review', 'active'])('ne propose pas de confirmer si %s', async (state) => {
+    rpc.mockResolvedValue({ data: { state, email: 'learner@example.test' } });
+    await display();
+    await userEvent.click(screen.getByText('Vérifier le bénéficiaire'));
+    expect(await screen.findByText('learner@example.test')).toBeVisible();
+    expect(screen.queryByText('Confirmer l’attribution')).toBeNull();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('impose la vérification et la confirmation du même compte, sans e-mail ni paiement', async () => {
+    const email = 'learner@example.test';
+    rpc.mockResolvedValueOnce({ data: { state: 'ready', email, user_id: 'learner' } })
+      .mockResolvedValueOnce({ data: { state: 'active', email } });
+    await display();
+    expect(rpc).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Vérifier le bénéficiaire'));
+    expect(await screen.findByText(email)).toBeVisible();
+    expect(rpc).toHaveBeenNthCalledWith(1, 'admin_assign_iag_beneficiary', {
+      p_transaction_id: transaction.id, p_expected_user_id: null,
+    });
+    await userEvent.click(screen.getByText('Confirmer l’attribution'));
+    expect(rpc).toHaveBeenNthCalledWith(2, 'admin_assign_iag_beneficiary', {
+      p_transaction_id: transaction.id, p_expected_user_id: 'learner',
+    });
+    expect(await screen.findByText(/Accès actif pour ce bénéficiaire/)).toBeVisible();
+    expect(screen.queryByText('Confirmer l’attribution')).toBeNull();
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('demande une nouvelle vérification si la confirmation échoue', async () => {
+    rpc.mockResolvedValueOnce({ data: { state: 'ready', user_id: 'learner' } })
+      .mockRejectedValueOnce(new Error('offline'));
+    await display();
+    await userEvent.click(screen.getByText('Vérifier le bénéficiaire'));
+    await userEvent.click(await screen.findByText('Confirmer l’attribution'));
+    expect(await screen.findByText(/État du droit inconnu/)).toBeVisible();
+    expect(screen.queryByText('Confirmer l’attribution')).toBeNull();
+  });
+});
