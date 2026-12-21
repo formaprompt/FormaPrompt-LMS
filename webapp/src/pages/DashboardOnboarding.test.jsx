@@ -112,3 +112,20 @@ it('progression créativité provient des réponses enregistrées',async()=>{
   expect(await screen.findByRole('link',{name:'▶ Voir la formation'})).toHaveAttribute('href','/course/ia-creativite-individuel')
   expect(screen.getAllByText('100 %')[0]).toBeVisible()
 })
+
+it('ouvre le cours e-learning du bénéficiaire depuis son droit, sans achat à son nom', async () => {
+  fixtures.purchases = { data: [], error: null };
+  const courseId = 'formation-ia-generative-elearning';
+  auth.user = { id: 'learner', email: 'learner@example.test' };
+  accesses.mockResolvedValue({ data: [{
+    id: 'access', user_id: 'learner', course_id: courseId,
+    status: 'active', access_source: 'stripe', purchase_id: 'order-fixture',
+  }], error: null });
+  mount();
+  expect(await screen.findByRole('link', { name: /Voir la formation/ }))
+    .toHaveAttribute('href', '/course/formation-ia-generative-elearning');
+  expect(accesses).toHaveBeenCalledWith({ userId: 'learner' });
+  for (const call of queryCalls.filter(({ table }) => table === 'purchases')) {
+    expect(call.filters).toContainEqual(['user_id', 'learner']);
+  }
+});
